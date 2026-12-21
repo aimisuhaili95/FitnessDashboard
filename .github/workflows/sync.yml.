@@ -1,7 +1,7 @@
 name: Sync Garmin
 on:
   schedule:
-    - cron: "30 21 * * *"   # every day, 05:30 Malaysia time
+   - cron: "0 */4 * * *"   # every day, 05:30 Malaysia time
   workflow_dispatch:
 permissions:
   contents: write
