@@ -44,10 +44,12 @@ def pretty(key):
 def main():
     if "--login" in sys.argv:
         return login_local()
-    old = {}
+    old, energy = {}, {}
     if OUT.exists():
-        old = {a["id"]: a for a in json.loads(OUT.read_text()).get("activities", [])}
-    days = 30 if old else int(os.environ.get("DAYS", "730"))
+        prev = json.loads(OUT.read_text())
+        energy = prev.get("energy", {})
+        old = {a["id"]: a for a in prev.get("activities", [])}
+    days = 30 if old and all("hx" in v for v in old.values()) else int(os.environ.get("DAYS", "730"))
     api = login_ci()
     end = dt.date.today()
     start = end - dt.timedelta(days=days)
@@ -55,6 +57,7 @@ def main():
         mins = round((a.get("duration") or 0) / 60, 1)
         if mins <= 0:
             continue
+        z = [round((a.get(f"hrTimeInZone_{i}") or 0) / 60, 1) for i in range(1, 6)]
         old[a["activityId"]] = {
             "id": a["activityId"],
             "date": a["startTimeLocal"][:10],
@@ -63,9 +66,22 @@ def main():
             "km": round((a.get("distance") or 0) / 1000, 2),
             "kcal": round(a.get("calories") or 0),
             "hr": round(a.get("averageHR") or 0),
+            "hx": round(a.get("maxHR") or 0),
+            "hn": round(a.get("minHR") or 0),
+            "z": z if any(z) else None,
+            "cad": round(a.get("averageRunningCadenceInStepsPerMinute") or a.get("averageBikingCadenceInRevPerMinute") or 0),
+            "sw": round(a.get("averageSwolf") or 0),
         }
+    for i in range(15):
+        d = (end - dt.timedelta(days=i)).isoformat()
+        try:
+            vals = [v for v in (api.get_body_battery(d, d)[0].get("bodyBatteryValuesArray") or []) if v and v[1] is not None]
+            if vals:
+                energy[d] = {"bb": vals[-1][1], "hi": max(v[1] for v in vals), "t": vals[-1][0]}
+        except Exception as e:
+            print("body battery skipped for", d, e)
     acts = sorted(old.values(), key=lambda x: x["date"])
-    OUT.write_text(json.dumps({"updated": dt.datetime.utcnow().isoformat() + "Z", "activities": acts}, separators=(",", ":")))
+    OUT.write_text(json.dumps({"updated": dt.datetime.utcnow().isoformat() + "Z", "activities": acts, "energy": energy}, separators=(",", ":")))
     print(f"{len(acts)} activities saved")
 
 
