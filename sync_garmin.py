@@ -44,10 +44,11 @@ def pretty(key):
 def main():
     if "--login" in sys.argv:
         return login_local()
-    old, energy = {}, {}
+    old, energy, health = {}, {}, {}
     if OUT.exists():
         prev = json.loads(OUT.read_text())
         energy = prev.get("energy", {})
+        health = prev.get("health", {})
         old = {a["id"]: a for a in prev.get("activities", [])}
     days = 30 if old and all("hx" in v for v in old.values()) else int(os.environ.get("DAYS", "730"))
     api = login_ci()
@@ -80,8 +81,33 @@ def main():
                 energy[d] = {"bb": vals[-1][1], "hi": max(v[1] for v in vals), "t": vals[-1][0]}
         except Exception as e:
             print("body battery skipped for", d, e)
+        h = health.setdefault(d, {})
+        try:
+            sd = api.get_sleep_data(d).get("dailySleepDTO") or {}
+            if sd.get("sleepTimeSeconds"):
+                hrs = lambda k: round((sd.get(k) or 0) / 3600, 2)
+                h.update({"sl": hrs("sleepTimeSeconds"), "dp": hrs("deepSleepSeconds"), "rem": hrs("remSleepSeconds"), "lt": hrs("lightSleepSeconds"), "aw": hrs("awakeSleepSeconds"), "sc": ((sd.get("sleepScores") or {}).get("overall") or {}).get("value")})
+        except Exception as e:
+            print("sleep skipped for", d, e)
+        try:
+            h["rhr"] = round(api.get_rhr_day(d)["allMetrics"]["metricsMap"]["WELLNESS_RESTING_HEART_RATE"][0]["value"])
+        except Exception:
+            pass
+        try:
+            v = ((api.get_hrv_data(d) or {}).get("hrvSummary") or {}).get("lastNightAvg")
+            if v:
+                h["hrv"] = round(v)
+        except Exception:
+            pass
+        try:
+            for x in (api.get_body_composition(d, d).get("dateWeightList") or []):
+                h["wt"] = round(x["weight"] / 1000, 1)
+        except Exception:
+            pass
+        if not h:
+            health.pop(d, None)
     acts = sorted(old.values(), key=lambda x: x["date"])
-    OUT.write_text(json.dumps({"updated": dt.datetime.utcnow().isoformat() + "Z", "activities": acts, "energy": energy}, separators=(",", ":")))
+    OUT.write_text(json.dumps({"updated": dt.datetime.utcnow().isoformat() + "Z", "activities": acts, "energy": energy, "health": health}, separators=(",", ":")))
     print(f"{len(acts)} activities saved")
 
 
