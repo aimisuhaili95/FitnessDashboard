@@ -50,13 +50,18 @@ textarea{width:100%;margin:10px 0;min-height:54px;cursor:text}
 .row .t{flex:1;height:12px;background:var(--inset);border-radius:6px;overflow:hidden}
 .row .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--a2),var(--a1))}
 .row .v{width:44px;text-align:right;color:var(--mute);flex:none}
-.ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--inset);box-shadow:inset 0 0 0 1px #4a3c12;margin-right:8px;font-size:.95rem}
+.ic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;margin-right:8px;font-size:1rem;background:#b0b0b0}
+.ic.run{background:#cfd2d9}.ic.bike{background:#c8975a}.ic.swim{background:#9db3c4}.ic.gym{background:#b08968}.ic.golf{background:#a9b58b}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px;vertical-align:-1px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 12px}.cg svg{width:100%;height:auto;display:block}
+tr.tg{cursor:pointer}.chev{color:var(--mute);display:inline-block;width:14px}
+.dt td{background:#252528;color:var(--ink);font-weight:600}.sb td:nth-child(2){padding-left:16px}.ind{padding-left:14px}
 .act{border-bottom:1px solid var(--line)}
 .act summary{display:flex;align-items:center;gap:8px;padding:9px 0;cursor:pointer;font-size:.93rem;flex-wrap:wrap}
 .act summary span{color:var(--mute)}.act summary b{min-width:84px}
 .bd{padding:0 0 12px 36px;font-size:.92rem}
 .zb{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px;gap:2px}
-.zb i{display:block}.z1{background:#5a5a5e}.z2{background:#8c7a3e}.z3{background:#b8963e}.z4{background:#d9b44a}.z5{background:#f4d77f}
+.zb i{display:block}.z1{background:#8a8f98}.z2{background:#4f8ef7}.z3{background:#4cc27a}.z4{background:#f5a524}.z5{background:#e5484d}.sg-d{background:#4f6bed}.sg-r{background:#a06ee0}.sg-l{background:#7fa8d4}.sg-a{background:#8a8f98}
 .zl{color:var(--mute);font-size:.82rem}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.93rem}
@@ -64,7 +69,7 @@ td,th{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)
 th{font-weight:600;color:var(--mute)}td.r,th.r{text-align:right}
 .empty{padding:28px 0;color:var(--mute)}
 .note{color:var(--mute);font-size:.88rem;margin-top:22px;max-width:66ch}
-@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.cols,.pn{grid-template-columns:1fr}h1{font-size:1.8rem}}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.cols,.pn,.cg{grid-template-columns:1fr}h1{font-size:1.8rem}}
 .tabs{display:flex;gap:8px;margin:16px 0 0;flex-wrap:wrap}
 .tabs button[aria-pressed=true]{background:var(--gold);color:#15110a;border-color:var(--gold);font-weight:700}
 .sform{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -212,7 +217,7 @@ $('dd').onchange=render;$('gran').onchange=render;
 var ENERGY={},REF={},CUR=[];try{REF=JSON.parse(localStorage.getItem('fit-refl')||'{}')}catch(e){}
 var LB=['Very easy','Easy','Moderate','Hard','All out'],IC={run:'🏃',bike:'🚴',swim:'🏊',gym:'🏋️',golf:'⛳',other:'⚡'};
 function sport(t){t=t.toLowerCase();return /run/.test(t)?'run':/cycl|bik|ride/.test(t)?'bike':/swim/.test(t)?'swim':/strength|gym|fitness|cardio|hiit|weight/.test(t)?'gym':/golf/.test(t)?'golf':'other'}
-function ico(t){return '<span class="ic">'+IC[sport(t)]+'</span>'}
+function ico(t){var k=sport(t);return '<span class="ic '+k+'">'+IC[k]+'</span>'}
 function ld(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function wk(s){var d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)}
 function sv(){try{localStorage.setItem('fit-refl',JSON.stringify(REF))}catch(e){}}
@@ -232,42 +237,60 @@ function panel(data){
 function pc(p){var q=Math.round(p*60);return isFinite(q)&&q>0?Math.floor(q/60)+':'+String(q%60).padStart(2,'0'):'–'}
 function hs(x){return Math.floor(x)+' h '+Math.round((x%1)*60)+' min'}
 function zbar(w){var z=w.z,t=z?z.reduce(function(a,b){return a+b},0):0;return t?'<div class="zb zm">'+z.map(function(v,i){return '<i class="z'+(i+1)+'" style="flex:'+v+'" title="Z'+(i+1)+': '+Math.round(v)+' min"></i>'}).join('')+'</div>':'–'}
-var C={date:['Date',function(w){return w.date}],dist:['Distance',function(w){return w.km?w.km.toFixed(1)+' km':'–'}],swd:['Distance',function(w){return w.km?Math.round(w.km*1000)+' m':'–'}],time:['Time',function(w){return fmtH(w.mins)}],kcal:['kcal',function(w){return Math.round(w.kcal)||'–'}],avg:['Avg HR',function(w){return w.hr||'–'}],max:['Max HR',function(w){return w.hx||'–'}],zones:['HR zones',zbar],
-rpace:['Pace',function(w){return w.km?pc(w.mins/w.km)+' /km':'–'}],spd:['Speed',function(w){return w.km?(w.km/(w.mins/60)).toFixed(1)+' km/h':'–'}],spc:['Pace',function(w){return w.km?pc(w.mins/(w.km*10))+' /100m':'–'}],cad:['Cadence',function(w){return w.cad?Math.round(w.cad):'–'}],sw:['SWOLF',function(w){return w.sw?Math.round(w.sw):'–'}],act:['Activity',function(w){return esc(w.type)}]};
-var SP={run:['Running','date dist time rpace avg max cad zones'],bike:['Cycling','date dist time spd avg max cad zones'],swim:['Swimming','date swd time spc avg max sw zones'],golf:['Golf','date time dist kcal avg max zones'],gym:['Gym','date time kcal avg max zones'],other:['Other','date act time dist kcal avg max zones']};
+var C={date:['Date',function(w){return w.date}],dist:['Distance (km)',function(w){return w.km?w.km.toFixed(1):'–'}],swd:['Distance (m)',function(w){return w.km?Math.round(w.km*1000):'–'}],time:['Time',function(w){return fmtH(w.mins)}],kcal:['kcal',function(w){return Math.round(w.kcal)||'–'}],avg:['Avg HR',function(w){return w.hr||'–'}],max:['Max HR',function(w){return w.hx||'–'}],zones:['HR zones',zbar],
+rpace:['Pace (min/km)',function(w){return w.km?pc(w.mins/w.km):'–'}],spd:['Speed (km/h)',function(w){return w.km?(w.km/(w.mins/60)).toFixed(1):'–'}],spc:['Pace (/100m)',function(w){return w.km?pc(w.mins/(w.km*10)):'–'}],crun:['Cadence (spm)',function(w){return w.cad?Math.round(w.cad):'–'}],cbike:['Cadence (rpm)',function(w){return w.cad?Math.round(w.cad):'–'}],sw:['SWOLF',function(w){return w.sw?Math.round(w.sw):'–'}],act:['Activity',function(w){return esc(w.type)}]};
+var SP={run:['Running','date dist time rpace avg max crun zones'],bike:['Cycling','date dist time spd avg max cbike zones'],swim:['Swimming','date swd time spc avg max sw zones'],golf:['Golf','date time dist kcal avg max zones'],gym:['Gym','date time kcal avg max zones'],other:['Other','date act time dist kcal avg max zones']};
+var f1=function(x){return x.toFixed(1)},SIL='#b9bdc6',TM=['Time (hours)',function(w){return w.mins/60},f1,'var(--a1)',0],HR=['Average heart rate (bpm)',function(w){return w.hr||0},function(x){return Math.round(x)},'#c8975a',1];
+var CH={run:[['Distance (km)',function(w){return w.km},f1,'var(--a1)',0],['Pace (min/km), shorter bar is faster',function(w){return w.km?w.mins/w.km:0},pc,SIL,1]],
+bike:[['Distance (km)',function(w){return w.km},f1,'var(--a1)',0],['Speed (km/h)',function(w){return w.km?w.km/(w.mins/60):0},f1,SIL,1]],
+swim:[['Distance (m)',function(w){return w.km*1000},function(x){return Math.round(x)},'var(--a1)',0],['Pace (/100m), shorter bar is faster',function(w){return w.km?w.mins/(w.km*10):0},pc,SIL,1]],
+golf:[TM,HR],gym:[TM,HR],other:[TM,HR]};
+function charts(s,ws){var rs=ws.slice(0,15).reverse(),ks=rs.map(function(w){return w.date});
+  return '<div class="cg">'+CH[s].map(function(c){var v=rs.map(c[1]),pos=v.filter(Boolean);return '<div><p class="mut">'+c[0]+'</p>'+bars(v,ks,c[2],c[3],c[2],c[4]&&pos.length?Math.min.apply(null,pos)*.85:0)+'</div>'}).join('')+'</div>'}
 function sports(list){
-  $('acts').innerHTML=Object.keys(SP).map(function(s){
+  var lg='<p class="zl lg" style="margin-bottom:12px">Heart-rate zones:'+[['z1','Z1 Easy'],['z2','Z2 Aerobic'],['z3','Z3 Tempo'],['z4','Z4 Hard'],['z5','Z5 Max']].map(function(z){return '<i class="'+z[0]+'"></i>'+z[1]}).join('')+'</p>';
+  $('acts').innerHTML=lg+Object.keys(SP).map(function(s){
     var ws=list.filter(function(w){return sport(w.type)===s});if(!ws.length)return '';
     var cs=SP[s][1].split(' '),tm=ws.reduce(function(a,w){return a+w.mins},0),km=ws.reduce(function(a,w){return a+w.km},0);
-    return '<div class="sp"><div class="hd"><h3>'+ico(s)+SP[s][0]+'</h3><span class="mut">'+ws.length+' sessions · '+fmtH(tm)+(km?' · '+km.toFixed(0)+' km':'')+'</span></div><div class="scroll"><table><tr>'+cs.map(function(c){return '<th>'+C[c][0]+'</th>'}).join('')+'</tr>'+ws.slice(0,15).map(function(w){return '<tr>'+cs.map(function(c){return '<td>'+C[c][1](w)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div></div>'}).join('');
+    return '<div class="sp"><div class="hd"><h3>'+ico(s)+SP[s][0]+'</h3><span class="mut">'+ws.length+' sessions · '+fmtH(tm)+(km?' · '+km.toFixed(0)+' km':'')+'</span></div>'+charts(s,ws)+'<div class="scroll"><table><tr>'+cs.map(function(c){return '<th>'+C[c][0]+'</th>'}).join('')+'</tr>'+ws.slice(0,15).map(function(w){return '<tr>'+cs.map(function(c){return '<td>'+C[c][1](w)+'</td>'}).join('')+'</tr>'}).join('')+'</table></div></div>'}).join('');
 }
-function bars(v,k,f,c,p){var bw=600/v.length,mx=Math.max.apply(null,v)||1,s='<svg viewBox="0 0 600 122" role="img"><line x1="0" x2="600" y1="100" y2="100" stroke="var(--line)"/>';
-  v.forEach(function(x,i){var h=x/mx*86;s+='<rect x="'+(i*bw+bw*.14)+'" y="'+(100-h)+'" width="'+bw*.72+'" height="'+h+'" rx="2" style="fill:'+c+'"><title>'+k[i]+': '+f(x)+'</title></rect>'});
-  return s+'<text x="0" y="116" fill="var(--mute)" font-size="11">'+k[0]+'</text><text x="600" y="116" text-anchor="end" fill="var(--mute)" font-size="11">'+p+k[k.length-1]+'</text><text x="600" y="10" text-anchor="end" fill="var(--mute)" font-size="11">peak '+f(mx)+'</text></svg>'}
+function sd(d){return new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}
+function bars(v,k,f,c,lf,base){base=base||0;lf=lf||f;var n=v.length,bw=600/n,mx=Math.max.apply(null,v)||1,lb=n<=16,st=Math.ceil(n/6),s='<svg viewBox="0 0 600 126" role="img"><line x1="0" x2="600" y1="100" y2="100" stroke="var(--line)"/>';
+  v.forEach(function(x,i){var h=x?Math.max(3,(x-base)/((mx-base)||1)*84):0,cx=i*bw+bw/2;
+    s+='<rect x="'+(i*bw+bw*.14)+'" y="'+(100-h)+'" width="'+bw*.72+'" height="'+h+'" rx="2" style="fill:'+c+'"><title>'+k[i]+': '+f(x)+'</title></rect>';
+    if(lb&&x)s+='<text x="'+cx+'" y="'+(96-h)+'" text-anchor="middle" fill="var(--ink)" font-size="'+(n>10?9:11)+'">'+lf(x)+'</text>';
+    if(i%st===0)s+='<text x="'+cx+'" y="118" text-anchor="middle" fill="var(--mute)" font-size="10">'+sd(k[i])+'</text>'});
+  if(!lb)s+='<text x="600" y="10" text-anchor="end" fill="var(--mute)" font-size="11">peak '+f(mx)+'</text>';
+  return s+'</svg>'}
 function wchart(list){
   var n=Math.min(Math.max(range?Math.ceil(range/7):52,4),52),st=new Date(wk(ld(Date.now()))+'T00:00:00Z'),ks=[],T={},D={};
   list.forEach(function(w){var k=wk(w.date);T[k]=(T[k]||0)+w.mins;D[k]=(D[k]||0)+w.km});
   for(var i=n-1;i>=0;i--)ks.push(new Date(st-i*7*864e5).toISOString().slice(0,10));
-  $('chart').innerHTML='<p class="mut">Time</p>'+bars(ks.map(function(k){return T[k]||0}),ks,fmtH,'var(--a1)','week of ')+'<p class="mut" style="margin-top:8px">Distance</p>'+bars(ks.map(function(k){return D[k]||0}),ks,function(x){return x.toFixed(0)+' km'},'var(--ink)','week of ');
+  $('chart').innerHTML='<p class="mut">Time per week (hours). Each bar is one week, labelled with the date it starts.</p>'+bars(ks.map(function(k){return T[k]||0}),ks,fmtH,'var(--a1)',function(x){return (x/60).toFixed(1)+'h'})+'<p class="mut" style="margin-top:10px">Distance per week (km)</p>'+bars(ks.map(function(k){return D[k]||0}),ks,function(x){return x.toFixed(0)+' km'},SIL,function(x){return x.toFixed(0)});
 }
+var AL=[],EXP={};
+function zz(){return {m:0,k:0,c:0,hs:0,hm:0,hx:0}}
+function addt(t,x){t.m+=x.m;t.k+=x.k;t.c+=x.c;t.hs+=x.hs;t.hm+=x.hm;t.hx=Math.max(t.hx,x.hx)}
+function put(M,k,w){var o=M[k]||(M[k]={}),t=o[w.type]||(o[w.type]=zz());addt(t,{m:w.mins,k:w.km,c:w.kcal,hs:w.hr?w.hr*w.mins:0,hm:w.hr?w.mins:0,hx:w.hx||0})}
+function sumo(o){var t=zz();Object.keys(o).forEach(function(x){addt(t,o[x])});return t}
+function trow(a,b,t,c,at){return '<tr class="'+(c||'')+'"'+(at||'')+'><td>'+a+'</td><td>'+b+'</td><td class="r">'+fmtH(t.m)+'</td><td class="r">'+t.k.toFixed(1)+'</td><td class="r">'+Math.round(t.c)+'</td><td class="r">'+(t.hm?Math.round(t.hs/t.hm):'–')+'</td><td class="r">'+(t.hx||'–')+'</td></tr>'}
 function agg(list){
-  var m=$('gran').value,f={day:function(d){return d},week:wk,month:function(d){return d.slice(0,7)}}[m],K={};
-  function z(){return {m:0,k:0,c:0,hs:0,hm:0,hx:0,hn:0}}
-  function add(t,x){t.m+=x.m;t.k+=x.k;t.c+=x.c;t.hs+=x.hs;t.hm+=x.hm;t.hx=Math.max(t.hx,x.hx);if(x.hn)t.hn=t.hn?Math.min(t.hn,x.hn):x.hn}
-  list.forEach(function(w){var k=f(w.date),o=K[k]||(K[k]={}),t=o[w.type]||(o[w.type]=z());
-    add(t,{m:w.mins,k:w.km,c:w.kcal,hs:w.hr?w.hr*w.mins:0,hm:w.hr?w.mins:0,hx:w.hx||0,hn:w.hn||0})});
-  function row(a,b,t,c){return '<tr'+(c?' class="tot"':'')+'><td>'+a+'</td><td>'+b+'</td><td class="r">'+fmtH(t.m)+'</td><td class="r">'+t.k.toFixed(1)+'</td><td class="r">'+Math.round(t.c)+'</td><td class="r">'+(t.hm?Math.round(t.hs/t.hm):'–')+'</td><td class="r">'+(t.hx||'–')+'</td><td class="r">'+(t.hn||'–')+'</td></tr>'}
-  $('agg').innerHTML='<tr><th>'+{day:'Day',week:'Week of',month:'Month'}[m]+'</th><th>Activity</th><th class="r">Time</th><th class="r">km</th><th class="r">kcal</th><th class="r">Avg HR</th><th class="r">Max HR</th><th class="r">Min HR</th></tr>'+Object.keys(K).sort().reverse().slice(0,m==='day'?10:8).map(function(k){
-    var o=K[k],ty=Object.keys(o).sort(),t=z();ty.forEach(function(x){add(t,o[x])});
-    return row(k,'All activities',t,1)+ty.map(function(x){return row('',ico(x)+esc(x),o[x])}).join('')}).join('');
+  AL=list;var m=$('gran').value,f={day:function(d){return d},week:wk,month:function(d){return d.slice(0,7)}}[m],K={},DY={};
+  list.forEach(function(w){put(K,f(w.date),w);put(DY,w.date,w)});
+  $('agg').innerHTML='<tr><th>'+{day:'Day',week:'Week of',month:'Month'}[m]+'</th><th>Activity</th><th class="r">Time</th><th class="r">km</th><th class="r">kcal</th><th class="r">Avg HR</th><th class="r">Max HR</th></tr>'+Object.keys(K).sort().reverse().slice(0,m==='day'?10:8).map(function(k){
+    var o=K[k],ty=Object.keys(o).sort(),op=m!=='day'&&EXP[m+k],
+    h=trow((m!=='day'?'<span class="chev">'+(op?'▾':'▸')+'</span>':'')+k,'All activities',sumo(o),'tot'+(m!=='day'?' tg':''),m!=='day'?' data-k="'+m+k+'" title="Click for daily totals"':'')+ty.map(function(x){return trow('',ico(x)+esc(x),o[x])}).join('');
+    if(op)h+=Object.keys(DY).filter(function(d){return f(d)===k}).sort().reverse().map(function(d){var q=DY[d];return trow('<span class="ind">'+d+'</span>','Daily total',sumo(q),'dt')+Object.keys(q).sort().map(function(x){return trow('',ico(x)+esc(x),q[x],'sb')}).join('')}).join('');
+    return h}).join('');
 }
+$('agg').onclick=function(e){var r=e.target.closest('tr.tg');if(!r)return;EXP[r.dataset.k]=!EXP[r.dataset.k];agg(AL)};
 var HL={},WT=[],TG='';try{WT=JSON.parse(localStorage.getItem('fit-wt')||'[]');TG=localStorage.getItem('fit-tg')||''}catch(e){}
 function svw(){try{localStorage.setItem('fit-wt',JSON.stringify(WT));localStorage.setItem('fit-tg',TG)}catch(e){}}
 function health(){
   var ds=Object.keys(HL).filter(function(d){return HL[d].sl}).sort(),last=ds[ds.length-1],h=HL[last];
   if(!h){$('slp').innerHTML='<p class="empty">No sleep data yet. It will appear after a Garmin sync that finds recorded sleep.</p>';return}
-  var st=[['dp','Deep','z4'],['rem','REM','z5'],['lt','Light','z2'],['aw','Awake','z1']],r=ds.slice(-14);
-  $('slp').innerHTML='<div class="pn"><div><div class="big" style="font-size:2.2rem">'+hs(h.sl)+'</div><p class="mut">night of '+last+'</p><p style="margin:8px 0">Sleep score <b>'+(h.sc||'–')+'</b> · Resting HR <b>'+(h.rhr||'–')+'</b> · HRV <b>'+(h.hrv||'–')+'</b> ms</p><div class="zb">'+st.map(function(x){return '<i class="'+x[2]+'" style="flex:'+(h[x[0]]||0)+'"></i>'}).join('')+'</div><p class="zl">'+st.map(function(x){return x[1]+' '+(h[x[0]]||0).toFixed(1)+' h'}).join(' · ')+'</p></div><div><p class="mut">Hours slept, last 14 nights</p>'+bars(r.map(function(d){return HL[d].sl}),r,hs,'var(--a1)','night of ')+'</div></div>';
+  var st=[['dp','Deep','sg-d'],['rem','REM','sg-r'],['lt','Light','sg-l'],['aw','Awake','sg-a']],r=ds.slice(-14);
+  $('slp').innerHTML='<div class="pn"><div><div class="big" style="font-size:2.2rem">'+hs(h.sl)+'</div><p class="mut">night of '+last+'</p><p style="margin:8px 0">Sleep score <b>'+(h.sc||'–')+'</b> · Resting HR <b>'+(h.rhr||'–')+'</b> · HRV <b>'+(h.hrv||'–')+'</b> ms</p><div class="zb">'+st.map(function(x){return '<i class="'+x[2]+'" style="flex:'+(h[x[0]]||0)+'"></i>'}).join('')+'</div><p class="zl">'+st.map(function(x){return x[1]+' '+(h[x[0]]||0).toFixed(1)+' h'}).join(' · ')+'</p></div><div><p class="mut">Hours slept, last 14 nights</p>'+bars(r.map(function(d){return HL[d].sl}),r,hs,'var(--a1)',function(x){return x.toFixed(1)+'h'})+'</div></div>';
 }
 function wgt(){
   var all=WT.slice();Object.keys(HL).forEach(function(d){if(HL[d].wt&&!all.some(function(x){return x.d===d}))all.push({d:d,v:HL[d].wt})});
